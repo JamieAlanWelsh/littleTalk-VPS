@@ -3,7 +3,7 @@
 The game stores word-option images in
 `static/exercise_assets/colourful_semantics/word_options/`. Scene images are in
 `target_images/` and `advanced_target_images/`. The source artwork is separate
-from these deployed images; keep the originals.
+from these deployed images; keep the originals outside the repository.
 
 ## Conversion
 
@@ -14,7 +14,7 @@ new, empty staging directory outside the source and destination directories:
 ```sh
 mkdir -p /tmp/colourful-semantics-staging
 bash scripts/convert-images-to-webp-staged.sh \
-  "CS new symbols" /tmp/colourful-semantics-staging 256 75
+  "/path/to/image-only originals" /tmp/colourful-semantics-staging 256 75
 ```
 
 The staged converter is general-purpose and can also be used for other
@@ -71,11 +71,28 @@ Keep or restore the existing file whenever details are lost or the result is
 uncertain. Trimming alone may produce little or no visible enlargement,
 especially for full-frame or tall narrow images.
 
-For future title/slot image replacements, stage the new source files
-separately and use the same opt-in command with appropriate dimensions and
-quality. Match reviewed outputs to the eight files under
-`static/exercise_assets/colourful_semantics/level_icons/` before replacing
-anything. The current level icons are not modified by the conversion script.
+### Level (title/slot) icons
+
+The eight slot icons live in
+`static/exercise_assets/colourful_semantics/level_icons/` and are referenced by
+`frontend/src/exercises/colourfulSemantics/slotMetadata.ts`. Their names must
+be `who`, `what_doing`, `what`, `where`, `to_who`, `when`, `what_like` and
+`how` (`.webp`); a source file named `doing` must be renamed to `what_doing`.
+Stage them in their own directory and convert without `--trim` (the last
+replacement set was unpadded, so trimming skipped or barely changed them):
+
+```sh
+mkdir -p /tmp/colourful-semantics-level-icons
+bash scripts/convert-images-to-webp-staged.sh \
+  "/path/to/level icon PNGs" /tmp/colourful-semantics-level-icons 192 75
+```
+
+The icons display at 3rem, so 192px width is enough for high-density screens.
+Review each output visually, then copy over the existing files. A single word
+image such as `word_options/wool.webp` is converted separately with the
+word-option settings (256 / 75). The asset test checks that every level icon
+exists and is a WebP. Keep the original high-resolution artwork outside the
+repository.
 
 Compare the staged names against the currently referenced image names and
 explicitly account for missing, extra, or renamed images before deployment.

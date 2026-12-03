@@ -68,6 +68,25 @@ test("word-option images and scene answers resolve across variants", () => {
     }
 });
 
+test("slot level icons exist and are WebP", () => {
+    const metadata = readFileSync(
+        path.join(
+            root,
+            "frontend/src/exercises/colourfulSemantics/slotMetadata.ts",
+        ),
+        "utf8",
+    );
+    const urls = [...metadata.matchAll(/"(\/static\/[^"]+)"/g)].map(
+        (match) => match[1],
+    );
+    assert.equal(urls.length, 8);
+    for (const url of urls) {
+        const image = readFileSync(localAsset(url));
+        assert.equal(image.toString("ascii", 0, 4), "RIFF", url);
+        assert.equal(image.toString("ascii", 8, 12), "WEBP", url);
+    }
+});
+
 test("friend options share one image and retain their distinct answers and speech", () => {
     const pool = loadJson(path.join(dataDir, "sharedAssetPool.json"));
     const manifest = loadJson(
