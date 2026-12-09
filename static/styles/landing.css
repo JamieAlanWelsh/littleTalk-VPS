@@ -1104,6 +1104,7 @@ body {
     max-width: 900px;
     margin: 0 auto 1.75rem;
     font-size: 0.92rem;
+    font-weight: 600;
     line-height: 1.5;
     color: rgba(32, 13, 42, 0.85);
 }
