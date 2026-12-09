@@ -14,9 +14,9 @@ import { DraggableImage } from "../../components/DraggableImage/DraggableImage";
 import { DroppableImageZone } from "../../components/DroppableImageZone/DroppableImageZone";
 import { PoolTray } from "../../components/PoolTray/PoolTray";
 import { useExerciseTracking } from "../../hooks";
-import useAudio from "../../hooks/useAudio";
 import ExerciseLayout from "../../layouts/exerciseLayout/ExerciseLayout";
 import type { ExerciseDifficulty, QuestionState } from "../../lib/types";
+import { playVoice } from "../../lib/voiceAudioChannel";
 import exerciseData from "./exerciseData.json";
 import { TASK_MASTER_GRID_COLUMNS, TASK_MASTER_GRID_ROWS } from "./constants";
 import type { TaskMasterQuestion } from "./types";
@@ -101,7 +101,6 @@ const buildScenePlacements = (
 
 export const TaskMasterGame = ({ questions }: TaskMasterGameProps) => {
     const tracking = useExerciseTracking(questions.length);
-    const { play } = useAudio();
     const [questionState, setQuestionState] = useState<QuestionState>({
         selectedIconIds: [],
         answerState: "notAnswered",
@@ -391,7 +390,7 @@ export const TaskMasterGame = ({ questions }: TaskMasterGameProps) => {
             return;
         }
 
-        play(objectImage.sfxUrl);
+        playVoice(objectImage.sfxUrl);
     };
 
     const renderObject = (

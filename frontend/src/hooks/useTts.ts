@@ -1,19 +1,12 @@
 import { useCallback } from "react";
-import { useAudio } from "./useAudio";
 import { getTtsAudioUrl } from "../lib/getTtsAudioUrl";
+import { playVoice, playVoiceSequenceStep } from "../lib/voiceAudioChannel";
 import { useVoiceMuted } from "../contexts/VoiceMuteContext";
 
-const playAndWait = (audioUrl: string) =>
-    new Promise<void>((resolve) => {
-        const audio = new Audio(audioUrl);
-        audio.addEventListener("ended", () => resolve());
-        audio.addEventListener("error", () => resolve());
-        audio.play().catch(() => resolve());
-    });
-
 // Speaks exercise text via pre-generated ElevenLabs audio, falling back silently if not yet generated.
+// All voice playback goes through the shared voice channel, so any new clip/sequence — from any
+// component — cuts off whatever voice audio is currently playing, instead of overlapping with it.
 export const useTts = () => {
-    const { play } = useAudio();
     const isVoiceMuted = useVoiceMuted();
 
     const speak = useCallback(
@@ -23,9 +16,9 @@ export const useTts = () => {
             const audioUrl = getTtsAudioUrl(text);
             if (!audioUrl) return;
 
-            play(audioUrl);
+            playVoice(audioUrl);
         },
-        [play, isVoiceMuted],
+        [isVoiceMuted],
     );
 
     // Speaks a sequence of separately generated clips back-to-back, e.g. for sentences built at runtime.
@@ -41,7 +34,10 @@ export const useTts = () => {
                 .filter((url): url is string => Boolean(url));
 
             for (const audioUrl of audioUrls) {
-                await playAndWait(audioUrl);
+                const completed = await playVoiceSequenceStep(audioUrl);
+                // Interrupted by newer voice audio elsewhere — stop queuing the rest of this
+                // now-stale sequence instead of letting it keep playing underneath the new clip.
+                if (!completed) break;
             }
         },
         [isVoiceMuted],
