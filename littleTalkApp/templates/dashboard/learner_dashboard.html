@@ -115,6 +115,7 @@
                 <div class="section-header-title">
                     <h3>Exercise Sessions Chart 📈</h3>
                 </div>
+                {% if exercise_groups %}
                 <div class="section-header-actions">
                     <label class="label" for="date-range">Date Range:</label>
                     <select id="date-range" class="select" style="margin-bottom: 0;">
@@ -124,7 +125,9 @@
                         <option value="90">Last 90 Days</option>
                     </select>
                 </div>
+                {% endif %}
             </div>
+            {% if exercise_groups %}
             <div class="dashboard-filters">
                 <div class="filter-row">
                     <div class="chart-filter-buttons chart-filter-buttons--exercise-groups">
@@ -175,6 +178,9 @@
             </div>
             <div class="dashboard-message" id="dashboard-message"></div>
             </div>
+            {% else %}
+            <p class="empty-state">No exercises completed yet.</p>
+            {% endif %}
         </div>
 
 
