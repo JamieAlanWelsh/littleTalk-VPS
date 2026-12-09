@@ -16,7 +16,9 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     }
 
-    const chartCtx = document.getElementById("progress-chart").getContext("2d");
+    // The canvas is absent when the learner has no sessions (empty state shown instead).
+    const chartCanvas = document.getElementById("progress-chart");
+    const chartCtx = chartCanvas ? chartCanvas.getContext("2d") : null;
     let progressChart = null;
 
     const metricLabels = {
@@ -410,6 +412,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function fetchProgressData() {
+        if (!chartCtx) {
+            return;
+        }
         const learnerUuid = learnerSelect.value;
         const exerciseId = getSelectedExercise();
         const selectedMetrics = getSelectedMetrics();

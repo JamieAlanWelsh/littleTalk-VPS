@@ -37,14 +37,23 @@ def _build_dashboard_exercise_groups(exercise_counts):
             if not matching_slug:
                 continue
 
+            exercise_count = exercise_counts.get(matching_slug, 0)
+            if not exercise_count:
+                # Only show exercises the pupil has actually practised.
+                continue
+
             title = GAME_DESCRIPTIONS.get(practise_key, {}).get("title", matching_slug)
             stage_exercises.append(
                 {
                     "id": matching_slug,
                     "name": title,
-                    "count": exercise_counts.get(matching_slug, 0),
+                    "count": exercise_count,
                 }
             )
+
+        if not stage_exercises:
+            # Hide the whole stage if the pupil has no sessions in any of its exercises.
+            continue
 
         groups.append(
             {
